@@ -1,3 +1,52 @@
+@font-face {
+    src: url("fonts/Inter-Regular.ttf");
+}
+
+@font-face {
+    src: url("fonts/Inter-Medium.ttf");
+}
+
+@font-face {
+    src: url("fonts/Inter-SemiBold.ttf");
+}
+
+@font-face {
+    src: url("fonts/Inter-Bold.ttf");
+}
+
+.root,
+.button.homeButton {
+    -fx-font-family: "Inter";
+}
+
+.text {
+    -fx-font-smoothing-type: gray;
+}
+
+.button,
+.fileNameLabel {
+    -fx-font-family: "Inter Medium";
+}
+
+.dragAndDropInfo,
+.operationName,
+.LabelInfo,
+.cardTitle {
+    -fx-font-family: "Inter SemiBold";
+}
+
+.titleBar .label,
+.top-label,
+.LabelRenderedFile {
+    -fx-font-weight: bold;
+}
+
+.dragAndDropInfo,
+.top-label,
+.operationName {
+    -fx-font-size: 24px;
+}
+
 .titleBar {
     -fx-pref-height: 42px;
     -fx-padding: 6px 8px;
@@ -8,7 +57,6 @@
 
 .titleBar .label {
     -fx-text-fill: #f0f3f6;
-    -fx-font-weight: bold;
 }
 
 .windowButton {
@@ -168,15 +216,11 @@
 
 .dragAndDropInfo{
     -fx-padding: 30 10 10 10;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 2, 0, 0, 1);
 }
 
 .top-label {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
     -fx-padding: 0 0 0 0;
     -fx-text-fill: white;
 }
@@ -283,7 +327,6 @@
 
 .operationName {
     -fx-text-fill: white;
-    -fx-font-size: 24px;
     -fx-padding: 0 0 20 0;
 }
 
@@ -328,10 +371,9 @@
 }
 
 .slider {
-    -fx-tick-label-font-size: 16px;
+    -fx-tick-label-font: 16px "Inter";
     -fx-tick-label-gap: 10px;
     -fx-fill: #b0b0b0;
-    -fx-font-weight: bold;
 }
 
 .LabelInfo {

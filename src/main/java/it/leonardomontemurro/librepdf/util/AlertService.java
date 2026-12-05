@@ -48,6 +48,7 @@ public class AlertService {
     
     private static void showAlert(AlertType type, String title, String content) {
         Alert alert = new Alert(type);
+        alert.getDialogPane().getStylesheets().add(AlertService.class.getResource("/home.css").toExternalForm());
         alert.setTitle(APP_TITLE + " - " + title);
         alert.setHeaderText(null);
         alert.setContentText(content);
