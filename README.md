@@ -106,3 +106,5 @@ If you have any questions, please email: **info@leonardomontemurro.it**
 
 ## License
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
+
+LibrePDF bundles four weights of Inter for its interface (Regular, Medium, SemiBold, and Bold). The fonts are copyright © 2016 The Inter Project Authors and are distributed under the [SIL Open Font License 1.1](src/main/resources/fonts/LICENSE.txt).
