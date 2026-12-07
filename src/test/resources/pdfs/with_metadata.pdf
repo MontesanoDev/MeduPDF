@@ -3,10 +3,10 @@
 1 0 obj
 <<
 /Producer (bigPdf)
-/Title (LibrePDF Test Document)
+/Title  (MeduPDF Test Document)
 /Author (Montesano)
 /Subject (Test fixture for PdfInfo metadata extraction)
-/Keywords (test\054 librepdf\054 metadata)
+/Keywords  (test\054 medupdf\054 metadata)
 /Creator (Asdobe)
 /CreationDate (D\07220260101120000)
 /ModDate (D\07220260522093000)

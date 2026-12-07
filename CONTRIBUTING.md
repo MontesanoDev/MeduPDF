@@ -1,6 +1,6 @@
-# Contributing to LibrePDF
+# Contributing to MeduPDF
 
-Thanks for your interest in LibrePDF!
+Thanks for your interest in MeduPDF!
 
 ## What's welcome
 
@@ -8,7 +8,7 @@ Thanks for your interest in LibrePDF!
 - **UX / UI improvements** — CSS, layout, accessibility, keyboard shortcuts.
 - **New translations** — beyond the current `en`, `it`, `fr`, `de`, `es`.
 - **Performance & memory** improvements.
-- **Linux testing & fixes** — see the platform support table in the README.
+- **Platform testing & fixes** — the README lists downloads for Windows, Linux and macOS.
 - **Tests** — more coverage is always welcome.
 
 ## What's out of scope
@@ -16,7 +16,7 @@ Thanks for your interest in LibrePDF!
 - **New PDF operations** (OCR, watermark, redact, compress, rotate, etc.). Please don't open PRs for these — they won't be merged.
 ### Forever:
 - **Anything that makes a network call.** No cloud sync, no telemetry, no "AI assistants", no update checks, no analytics, no remote anything. PRs that introduce HTTP calls will be nuked on sight.
-- **Changes to the threat model.** LibrePDF is and stays a single-user offline app.
+- **Changes to the threat model.** MeduPDF is and stays a single-user offline app.
 
 ## Before opening a PR
 

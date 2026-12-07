@@ -9,7 +9,7 @@ labels: bug
 A clear and concise description of what the bug is.
 
 **Steps to reproduce**
-1. Open LibrePDF
+1. Open MeduPDF
 2. Click on '...'
 3. Load file '...'
 4. See error
@@ -23,7 +23,7 @@ What actually happened. If there's a stack trace in the console, paste it here i
 **Environment**
 - OS: [e.g. Windows 11, Ubuntu 24.04]
 - Java version: [output of `java -version`]
-- LibrePDF version / commit: [e.g. v0.0.9]
+- MeduPDF version / commit: [e.g. v0.2.0]
 
 **Sample file**
 If the bug is triggered by a specific PDF, attach a minimal example (only if you can share it — privacy first).
