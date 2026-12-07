@@ -3,13 +3,17 @@ name: MeduPDF Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/ci.yml
+    with:
+      skip-arm64: ${{ github.event_name == 'push' && github.ref_name == 'v0.2.0' }}
 
   publish:
     needs: build
@@ -28,8 +32,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PARTIAL_RELEASE: ${{ github.event_name == 'push' && github.ref_name == 'v0.2.0' }}
         run: |
           sha256sum --check --strict *.sha256
-          gh release create "$GITHUB_REF_NAME" ./* --verify-tag \
-            --title "MeduPDF ${GITHUB_REF_NAME#v}" --generate-notes --latest \
-            --notes "Portable archives include Java. With Java 25 or later, download MeduPDF-${GITHUB_REF_NAME#v}.jar and run it with java -jar. For the macOS portable archive, choose arm64 for Apple Silicon or x64 for Intel. The macOS apps are ad-hoc signed and are not notarized."
+          version=${GITHUB_REF_NAME#v}
+          notes="Portable archives include Java. The macOS apps are ad-hoc signed and are not notarized."
+          if [[ "$PARTIAL_RELEASE" == true ]]; then
+            gh release create "$GITHUB_REF_NAME" ./* --verify-tag --title "MeduPDF $version" \
+              --generate-notes --latest --notes "$notes Apple Silicon and the universal JAR are pending."
+          elif [[ "$GITHUB_REF_NAME" == v0.2.0 ]] && gh release view "$GITHUB_REF_NAME" >/dev/null; then
+            uploaded=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
+            for asset in ./*-macos-arm64-portable.zip* "./MeduPDF-$version.jar" "./MeduPDF-$version.jar.sha256"; do
+              if ! grep -Fxq "${asset#./}" <<< "$uploaded"; then
+                gh release upload "$GITHUB_REF_NAME" "$asset"
+              fi
+            done
+            gh release view "$GITHUB_REF_NAME" --json body --jq '.body' |
+              sed "s/Apple Silicon and the universal JAR are pending\./Use java -jar MeduPDF-$version.jar with Java 25 or later./" > "$RUNNER_TEMP/release-notes.md"
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
+          else
+            gh release create "$GITHUB_REF_NAME" ./* --verify-tag --title "MeduPDF $version" \
+              --generate-notes --latest --notes "$notes Use java -jar MeduPDF-$version.jar with Java 25 or later."
+          fi
