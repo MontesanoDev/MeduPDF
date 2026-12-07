@@ -25,6 +25,8 @@ with tempfile.TemporaryDirectory() as work, ZipFile(output, "w", ZIP_DEFLATED) a
                 if entry.is_dir() or entry.filename == "javafx-swt.jar":
                     continue
                 contents = source.read(entry)
+                if entry.filename.endswith((".css", ".properties", ".svg", ".txt")):
+                    contents = contents.replace(b"\r\n", b"\n")
                 if entry.filename.endswith(".dylib"):
                     library = scratch / f"{platform}-{Path(entry.filename).name}"
                     library.write_bytes(contents)
