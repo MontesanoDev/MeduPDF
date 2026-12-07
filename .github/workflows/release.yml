@@ -69,6 +69,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist\app-image | Out-Null
           jpackage `
             --name LibrePDF `
+            --icon src\main\resources\icons\librepdf.ico `
             --input dist\input `
             --main-jar "LibrePDF-$env:APP_VERSION.jar" `
             --main-class it.leonardomontemurro.librepdf.App `

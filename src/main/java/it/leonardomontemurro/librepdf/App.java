@@ -20,6 +20,7 @@ package it.leonardomontemurro.librepdf;
 import it.leonardomontemurro.librepdf.ui.ViewController;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public class App {
@@ -32,6 +33,10 @@ public class App {
         Stage primaryStage = new Stage();
         ViewController viewController = new ViewController(primaryStage);
         primaryStage.setTitle("LibrePDF");
+        for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
+            String iconPath = "/icons/png/librepdf-" + size + ".png";
+            primaryStage.getIcons().add(new Image(App.class.getResource(iconPath).toExternalForm()));
+        }
         Scene scene = viewController.getView().getScene();
         primaryStage.setScene(scene);
         primaryStage.setMinWidth(viewController.getView().getMinWidth());
