@@ -77,10 +77,11 @@ Choose your platform on [GitHub Releases](https://github.com/MontesanoDev/MeduPD
 The macOS apps are ad-hoc signed. Apple Gatekeeper may prompt or block the first launch because the apps are not notarized. Each download has a matching SHA-256 checksum.
 
 ## Under the Hood
+
 MeduPDF is written in **Pure Java 25**, uses **JavaFX** (yes, in 2026), and [AtlantaFX](https://github.com/mkpaz/atlantafx) for the UI. The engine powering the PDF logic is **Apache PDFBox**.
 
-To keep things light, MeduPDF uses vector iconography directly embedded in the CSS (`-fx-shape`):
-* Icons: [Material Symbols](https://fonts.google.com/icons) by Google (licensed under Apache 2.0).
+- **Typography:** [Inter](https://github.com/rsms/inter) by The Inter Project Authors, bundled locally under the [SIL Open Font License 1.1](src/main/resources/fonts/LICENSE.txt).
+- **Iconography:** [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0), embedded directly into CSS as vector paths (`-fx-shape`).
 
 ### Prerequisites
 * JDK 25+
