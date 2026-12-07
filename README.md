@@ -1,6 +1,6 @@
 <div align="center">
   <img src="https://github.com/user-attachments/assets/9d024792-f2d4-4eed-b360-9dba5f76a70f" alt="LibrePDF Logo" width="160" />
-  <h1>LibrePDF</h1>
+  <h1>MeduPDF</h1>
   <p><strong>Your PDFs. Your privacy. Your rules.</strong></p>
   <p>Zero cloud. Zero tracking. Zero Electron.</p>
   
