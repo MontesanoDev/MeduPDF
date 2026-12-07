@@ -32,4 +32,4 @@ jobs:
           sha256sum --check --strict *.sha256
           gh release create "$GITHUB_REF_NAME" ./* --verify-tag \
             --title "MeduPDF ${GITHUB_REF_NAME#v}" --generate-notes --latest \
-            --notes "Portable archives include Java. For a smaller download, choose the JAR for your platform and run it with Java 25 or later. On macOS, choose arm64 for Apple Silicon or x64 for Intel. The macOS apps are ad-hoc signed and are not notarized."
+            --notes "Portable archives include Java. With Java 25 or later, download MeduPDF-${GITHUB_REF_NAME#v}.jar and run it with java -jar. For the macOS portable archive, choose arm64 for Apple Silicon or x64 for Intel. The macOS apps are ad-hoc signed and are not notarized."

@@ -1,6 +1,7 @@
 """Package and smoke-test the Maven build on its native GitHub Actions runner."""
 
 import hashlib
+import ctypes
 import os
 import shutil
 import subprocess
@@ -21,6 +22,15 @@ def check_launch(*command):
             for _ in range(20):
                 if app.poll() is not None:
                     raise RuntimeError(f"{command[0]} exited during startup ({app.returncode})")
+                if os.name == "nt":
+                    find_window = ctypes.windll.user32.FindWindowW
+                    find_window.restype = ctypes.c_void_p
+                    window = find_window(None, "MeduPDF")
+                    if window:
+                        ctypes.windll.user32.PostMessageW(ctypes.c_void_p(window), 0x0010, 0, 0)
+                        return
+                    time.sleep(1)
+                    continue
                 threads = subprocess.run(
                     ["jcmd", str(app.pid), "Thread.print"], capture_output=True, timeout=15
                 )
@@ -32,6 +42,10 @@ def check_launch(*command):
             if app.poll() is None:
                 app.kill()
 
+
+if sys.argv[1] == "--check-jar":
+    check_launch("java", "-jar", sys.argv[2])
+    sys.exit(0)
 
 platform = sys.argv[1]
 version = ET.parse("pom.xml").findtext("{*}version")
@@ -100,6 +114,6 @@ else:
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(app, arcname=app.name)
 
-for asset in (archive, jar):
-    digest = hashlib.sha256(asset.read_bytes()).hexdigest()
-    (release / f"{asset.name}.sha256").write_bytes(f"{digest}  {asset.name}\n".encode("ascii"))
+digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+(release / f"{archive.name}.sha256").write_bytes(f"{digest}  {archive.name}\n".encode("ascii"))
+jar.rename(target / jar.name)
