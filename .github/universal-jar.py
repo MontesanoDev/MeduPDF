@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as work, ZipFile(output, "w", ZIP_DEFLATED) a
     for platform in ("windows-x64", "linux-x64", "macos-arm64", "macos-x64"):
         with ZipFile(directory / f"{prefix}-{platform}.jar") as source:
             for entry in source.infolist():
-                if entry.is_dir():
+                if entry.is_dir() or entry.filename == "javafx-swt.jar":
                     continue
                 contents = source.read(entry)
                 if entry.filename.endswith(".dylib"):
@@ -34,7 +34,12 @@ with tempfile.TemporaryDirectory() as work, ZipFile(output, "w", ZIP_DEFLATED) a
                 if entry.filename not in entries:
                     jar.writestr(entry.filename, contents)
                     entries[entry.filename] = digest
-                elif entries[entry.filename] != digest and not entry.filename.startswith("META-INF/"):
+                elif entries[entry.filename] != digest and not (
+                    entry.filename.startswith("META-INF/")
+                    or entry.filename == "com/sun/javafx/runtime/VersionInfo.class"
+                    or (entry.filename.startswith("com/sun/javafx/scene/control/skin/")
+                        and entry.filename.endswith(".bss"))
+                ):
                     raise ValueError(f"Different contents for {entry.filename} in {platform}")
 
     for name, slices in sorted(mac_libraries.items()):
