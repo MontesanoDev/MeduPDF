@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://github.com/user-attachments/assets/9d024792-f2d4-4eed-b360-9dba5f76a70f" alt="LibrePDF Logo" width="160" />
   <h1>LibrePDF</h1>
-  <p><strong>Your offline, privacy-first PDF swiss army knife.</strong></p>
+  <p><strong>Your PDFs. Your privacy. Your rules.</strong></p>
   <p>Zero cloud. Zero tracking. Zero Electron.</p>
   
   <img src="https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 25" />
