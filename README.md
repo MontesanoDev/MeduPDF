@@ -10,7 +10,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/images/medupdf-home.png" alt="MeduPDF home screen with eight PDF tools" width="800"/>
+  <img src="https://github.com/user-attachments/assets/f335d4cb-08c5-428e-aaeb-16b096465c2d" alt="MeduPDF UI Demo" width="800"/>
   <p><i>Yes, this is a Java desktop app. No, really.</i></p>
 </div>
 
