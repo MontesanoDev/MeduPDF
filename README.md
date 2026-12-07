@@ -87,13 +87,6 @@ On Windows:
 .\mvnw.cmd javafx:run
 ```
 
-### Platform support
-| OS | Status |
-|---|---|
-| Windows | ✅ Primary dev platform |
-| Linux | ⚠️ Should work but unverified — please [open an issue](../../issues) if it doesn't |
-| macOS | ❌ Not supported |
-
 ## Contributing
 PRs are welcome but the feature scope is closed. Bug fixes, UX polish, translations, performance tweaks and Linux fixes are all fair game. New PDF operations and anything that talks to the network are not.
 
