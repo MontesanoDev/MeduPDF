@@ -20,24 +20,10 @@ I’ve always used cloud-based sites to manage my PDFs out of laziness and for s
 
 MeduPDF doesn’t pretend to take on the cloud giants (I’m just one guy, after all). It was born during a winter semester by a university student who was tired of software spying on his documents, tuition payments, and private data. That’s why, in my spare time and without any grand ambitions, I started working on a project aimed at respecting the user.
 
-## MeduPDF 0.2.0
-
+## MeduPDF
   **MeduPDF** is a native, lightweight desktop application designed to handle common PDF tasks without compromising your privacy.
 
   Everything runs **100% locally on your machine**. No internet connection required. Your files never leave your disk.
-
-### Run a release
-
-Choose your platform on [GitHub Releases](https://github.com/MontesanoDev/MeduPDF/releases/latest). Portable archives include Java. The smaller JAR downloads include JavaFX and the PDF libraries and require an installed Java 25 or later matching the listed architecture.
-
-| Platform | Open after extracting the portable archive | Run the smaller JAR |
-|---|---|---|
-| Windows x64 | `MeduPDF.exe` (ZIP) | `java -jar MeduPDF-0.2.0-windows-x64.jar` |
-| Linux x64 | `bin/MeduPDF` (tar.gz) | `java -jar MeduPDF-0.2.0-linux-x64.jar` |
-| macOS Apple Silicon | `MeduPDF.app` (ZIP) | `java -jar MeduPDF-0.2.0-macos-arm64.jar` |
-| macOS Intel | `MeduPDF.app` (ZIP) | `java -jar MeduPDF-0.2.0-macos-x64.jar` |
-
-The macOS apps are ad-hoc signed. Apple Gatekeeper may prompt or block the first launch because the apps are not notarized. Each download has a matching SHA-256 checksum.
 
 ### Features
 * **Merge:** Combine multiple PDF files into a single document effortlessly.
@@ -75,6 +61,20 @@ Passwords are always masked and cannot be copied to clipboard. This is not a mis
 
   Note: the Java runtime, JavaFX, the operating system, or PDFBox may create their own technical caches or diagnostics outside MeduPDF's application logic.
 
+
+### Run a release
+
+Choose your platform on [GitHub Releases](https://github.com/MontesanoDev/MeduPDF/releases/latest). Portable archives include Java. The smaller JAR downloads include JavaFX and the PDF libraries and require an installed Java 25 or later matching the listed architecture.
+
+| Platform | Open after extracting the portable archive |
+|---|---|
+| Windows x64 | `MeduPDF.exe` (ZIP) |
+| Linux x64 | `bin/MeduPDF` (tar.gz) |
+| macOS Apple Silicon | `MeduPDF.app` (ZIP) |
+| macOS Intel | `MeduPDF.app` (ZIP) |
+| platform-independent | `MeduPDF-x.x.x.jar`|
+
+The macOS apps are ad-hoc signed. Apple Gatekeeper may prompt or block the first launch because the apps are not notarized. Each download has a matching SHA-256 checksum.
 
 ## Under the Hood
 MeduPDF is written in **Pure Java 25**, uses **JavaFX** (yes, in 2026), and [AtlantaFX](https://github.com/mkpaz/atlantafx) for the UI. The engine powering the PDF logic is **Apache PDFBox**.
