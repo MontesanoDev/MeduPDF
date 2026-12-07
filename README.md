@@ -14,12 +14,6 @@
   <p><i>Yes, this is a Java desktop app. No, really.</i></p>
 </div>
 
-## Why does it exist? 
-
-I’ve always used cloud-based sites to manage my PDFs out of laziness and for speed, but I’ve always found the PDF landscape to be a wasteland of clunky software, privacy-invasive solutions, or worse, malware. 
-
-MeduPDF doesn’t pretend to take on the cloud giants (I’m just one guy, after all). It was born during a winter semester by a university student who was tired of software spying on his documents, tuition payments, and private data. That’s why, in my spare time and without any grand ambitions, I started working on a project aimed at respecting the user.
-
 ## MeduPDF
   **MeduPDF** is a native, lightweight desktop application designed to handle common PDF tasks without compromising your privacy.
 
@@ -28,7 +22,7 @@ MeduPDF doesn’t pretend to take on the cloud giants (I’m just one guy, after
 ### Features
 * **Merge:** Combine multiple PDF files into a single document effortlessly.
 * **Split:** Extract specific pages or divide a document into multiple independent files.
-* **Flatten:** Make filled form fields static, so values can't be modified after sharing — ideal for sealing completed forms and contracts.
+* **Flatten:** Make filled form fields static, so values can't be modified after sharing, ideal for sealing completed forms and contracts.
 * **PDF Info:** Inspect a PDF's metadata, security settings, embedded JavaScript, attachments, form fields and more — so you can actually verify what's inside before signing, sharing or trusting it.
 * **Clean Metadata:** Strip out sensitive or tracking metadata (Author, Software, OS) before sharing.
 * **PDF to JPEG:** High-quality conversion of your documents into images.
