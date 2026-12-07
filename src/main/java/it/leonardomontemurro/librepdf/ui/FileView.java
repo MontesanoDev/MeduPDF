@@ -271,7 +271,6 @@ public class FileView {
             if (from != to) {
                 onReorder.accept(from, to);
             }
-            event.consume();
         });
     }
 
