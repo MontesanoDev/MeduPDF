@@ -1,10 +1,20 @@
 name: MeduPDF CI
 
 on:
+  # Feature branches are tested through their pull request, so a branch
+  # push does not run the same matrix twice.
   push:
     branches:
-      - "**"
+      - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/ISSUE_TEMPLATE/**"
   workflow_dispatch:
   workflow_call:
 
