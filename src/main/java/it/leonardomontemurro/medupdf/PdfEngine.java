@@ -172,11 +172,10 @@ public class PdfEngine {
                 List<PdfInfoData> result = new PdfInfo(pdfs).execute();
                 Platform.runLater(() -> onPdfInfoReady.accept(result));
                 notifyCompleted(null);
+                Platform.runLater(() -> onPdfInfoCompleted.run());
             } catch (Exception e) {
                 notifyAborted();
                 AlertService.error(I18N.get("alert.pdfinfo.error") + ": " + e.getMessage());
-            } finally {
-                Platform.runLater(() -> onPdfInfoCompleted.run());
             }
         });
     }
