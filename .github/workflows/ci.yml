@@ -7,16 +7,6 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      skip-arm64:
-        type: boolean
-        default: false
-      source-run:
-        type: string
-        default: ''
-      release-tag:
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -27,14 +17,17 @@ concurrency:
 
 jobs:
   package:
-    if: inputs.source-run == ''
     name: Test and package (${{ matrix.platform }})
-    runs-on: ${{ fromJSON('{"windows-x64":"windows-latest","linux-x64":"ubuntu-24.04","macos-x64":"macos-15-intel","macos-arm64":"macos-15"}')[matrix.platform] }}
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(inputs.skip-arm64 && '["windows-x64","linux-x64","macos-x64"]' || '["windows-x64","linux-x64","macos-x64","macos-arm64"]') }}
+        include:
+          - { os: windows-latest, platform: windows-x64 }
+          - { os: ubuntu-24.04, platform: linux-x64 }
+          - { os: macos-15, platform: macos-arm64 }
+          - { os: macos-15-intel, platform: macos-x64 }
 
     steps:
       - name: Checkout
@@ -81,37 +74,15 @@ jobs:
 
   universal-jar:
     needs: package
-    if: ${{ !cancelled() && !inputs.skip-arm64 && (needs.package.result == 'success' || inputs.source-run != '') }}
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
-      - name: Verify the source run matches the release tag
-        if: inputs.source-run != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SOURCE_RUN: ${{ inputs.source-run }}
-          RELEASE_TAG: ${{ inputs.release-tag }}
-        run: |
-          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          expected=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
-          actual=$(gh run view "$SOURCE_RUN" --json headSha,headBranch --jq '[.headSha, .headBranch] | join(" ")')
-          [[ "$actual" == "$expected $RELEASE_TAG" ]]
       - uses: actions/download-artifact@v8
         with:
           pattern: jar-input-*
           path: jar-inputs
           merge-multiple: true
-          run-id: ${{ inputs.source-run }}
-          github-token: ${{ inputs.source-run != '' && github.token || '' }}
       - run: python3 .github/universal-jar.py jar-inputs universal
-      - uses: actions/download-artifact@v8
-        if: inputs.source-run != ''
-        with:
-          name: downloads-macos-arm64
-          path: universal
-          run-id: ${{ inputs.source-run }}
-          github-token: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         with:
           name: downloads-universal
@@ -122,7 +93,6 @@ jobs:
 
   verify-universal-jar:
     needs: universal-jar
-    if: ${{ !cancelled() && needs.universal-jar.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:

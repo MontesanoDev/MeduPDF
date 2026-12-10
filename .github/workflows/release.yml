@@ -3,31 +3,16 @@ name: MeduPDF Release
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
-    inputs:
-      source-run:
-        description: Run ID to reuse native downloads and JAR inputs from
-        type: string
-      release-tag:
-        description: Existing release tag for the reused downloads
-        type: string
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   build:
-    if: startsWith(github.ref, 'refs/tags/') || (inputs.source-run != '' && inputs.release-tag != '')
     uses: ./.github/workflows/ci.yml
-    with:
-      skip-arm64: ${{ github.event_name == 'push' && github.ref_name == 'v0.2.0' }}
-      source-run: ${{ inputs.source-run || '' }}
-      release-tag: ${{ inputs.release-tag || '' }}
 
   publish:
     needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -43,26 +28,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PARTIAL_RELEASE: ${{ github.event_name == 'push' && github.ref_name == 'v0.2.0' }}
-          RELEASE_TAG: ${{ inputs.release-tag || github.ref_name }}
         run: |
           sha256sum --check --strict *.sha256
-          version=${RELEASE_TAG#v}
-          notes="Portable archives include Java. The macOS apps are ad-hoc signed and are not notarized."
-          if [[ "$PARTIAL_RELEASE" == true ]]; then
-            gh release create "$RELEASE_TAG" ./* --verify-tag --title "MeduPDF $version" \
-              --generate-notes --latest --notes "$notes Apple Silicon and the universal JAR are pending."
-          elif [[ "$RELEASE_TAG" == v0.2.0 ]] && gh release view "$RELEASE_TAG" >/dev/null; then
-            uploaded=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
-            for asset in ./*-macos-arm64-portable.zip* "./MeduPDF-$version.jar" "./MeduPDF-$version.jar.sha256"; do
-              if ! grep -Fxq "${asset#./}" <<< "$uploaded"; then
-                gh release upload "$RELEASE_TAG" "$asset"
-              fi
-            done
-            gh release view "$RELEASE_TAG" --json body --jq '.body' |
-              sed "s/Apple Silicon and the universal JAR are pending\./Use java -jar MeduPDF-$version.jar with Java 25 or later./" > "$RUNNER_TEMP/release-notes.md"
-            gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
-          else
-            gh release create "$RELEASE_TAG" ./* --verify-tag --title "MeduPDF $version" \
-              --generate-notes --latest --notes "$notes Use java -jar MeduPDF-$version.jar with Java 25 or later."
-          fi
+          version=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" ./* --verify-tag \
+            --title "MeduPDF $version" --generate-notes --latest \
+            --notes "Portable archives include Java. The macOS apps are ad-hoc signed and are not notarized. Use java -jar MeduPDF-$version.jar with Java 25 or later."
