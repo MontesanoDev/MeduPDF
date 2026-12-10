@@ -68,7 +68,7 @@ public class ViewController {
 
         this.pdfEngine.setOnOperationStarted(this::handleOperationStart);
         this.pdfEngine.setOnOperationCompleted(this::handleOperationComplete);
-        this.pdfEngine.setOnOperationAborted(this::backScene);
+        this.pdfEngine.setOnOperationAborted(this::handleOperationAborted);
         this.pdfEngine.setOnPdfInfoReady(this.resultView::buildInfoCards);
         this.pdfEngine.setOnPdfInfoCompleted(this::showInfo);
         this.view.setOnOperationSelected(this::onOperationChanged);
@@ -187,6 +187,11 @@ public class ViewController {
 
     private void handleOperationComplete(File outputDirectory) {
         resultView.complete(outputDirectory);
+    }
+
+    private void handleOperationAborted() {
+        resultView.hideScene();
+        clearScene();
     }
 
     private void onOperationStarted() {
