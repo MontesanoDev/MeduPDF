@@ -22,6 +22,7 @@ import it.leonardomontemurro.medupdf.util.I18N;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
+import javafx.beans.binding.BooleanBinding;
 import javafx.css.PseudoClass;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -64,6 +65,9 @@ public class FileView {
     private final QualitySlider qualitySlider = new QualitySlider();
     private final SplitField splitField = new SplitField();
     private final PassField passwordField = new PassField();
+    private final OutputField outputField = new OutputField();
+    private final StackPane filesPane = new StackPane();
+    private final Region dropFrame = new Region();
     private Runnable onOperationStarted;
     private ParallelTransition reorderAnimation;
     private FileCard grabbedCard;
@@ -78,12 +82,26 @@ public class FileView {
         buildFlowPane();
         buildScrollPane();
         buildBorderPane();
-        handleBlankPassword();
     }
 
     private void buildBorderPane() {
-        borderPane.setCenter(scrollPane);
+        buildFilesPane();
+        borderPane.setCenter(filesPane);
         borderPane.setRight(sideRight);
+    }
+
+    private void buildFilesPane() {
+        Label dropHint = new Label(I18N.get("ui.drop.add"));
+        dropHint.getStyleClass().add("dropHint");
+        dropHint.setMouseTransparent(true);
+        StackPane.setAlignment(dropHint, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(dropHint, new Insets(0, 0, 25, 0));
+
+        // Has no style of its own: it shows up only while files are dragged over the pane.
+        dropFrame.setMouseTransparent(true);
+        StackPane.setMargin(dropFrame, new Insets(10));
+
+        filesPane.getChildren().addAll(scrollPane, dropHint, dropFrame);
     }
 
     void buildSideRight(javafx.beans.property.ReadOnlyDoubleProperty parentWidth) {
@@ -106,8 +124,23 @@ public class FileView {
         Region topSpacer = new Region();
         VBox.setVgrow(topSpacer, Priority.ALWAYS);
 
+        Region bottomSpacer = new Region();
+        VBox.setVgrow(bottomSpacer, Priority.ALWAYS);
+
+        // The output fields take the center unless the operation has its own options there.
+        BooleanBinding hasOptions = metadataFields.visibleProperty()
+                .or(passwordField.getPasswordField().visibleProperty())
+                .or(converterOptions.visibleProperty())
+                .or(splitOptions.visibleProperty());
+        // An unmanaged spacer keeps its last size, so it must be hidden too or it would block the clicks.
+        spacer.visibleProperty().bind(hasOptions);
+        spacer.managedProperty().bind(spacer.visibleProperty());
+        bottomSpacer.visibleProperty().bind(hasOptions.not());
+        bottomSpacer.managedProperty().bind(bottomSpacer.visibleProperty());
+
         sideRight.getChildren().addAll(operationName, descriptionName, topSpacer, metadataFields,
-                passwordField.getPasswordField(), converterOptions, splitOptions, spacer, operationButton);
+                passwordField.getPasswordField(), converterOptions, splitOptions, spacer, outputField,
+                bottomSpacer, operationButton);
 
         sideRight.setPadding(new Insets(50, 20, 50, 20));
     }
@@ -117,7 +150,6 @@ public class FileView {
         sideRight.prefWidthProperty().bind(parentWidth.divide(4));
         sideRight.minWidthProperty().bind(sideRight.prefWidthProperty());
         sideRight.maxWidthProperty().bind(sideRight.prefWidthProperty());
-        sideRight.setPadding(new Insets(0,50,0,50));
         sideRight.getStyleClass().add("sideBar");
     }
 
@@ -134,7 +166,8 @@ public class FileView {
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setPannable(true);
 
-        scrollPane.setPadding(new Insets(70,10,10,10));
+        // The bottom strip is reserved for the drop hint.
+        scrollPane.setPadding(new Insets(70,10,50,10));
     }
 
     private void buildFlowPane() {
@@ -213,6 +246,7 @@ public class FileView {
         setMetadataInfoVisible(false);
         setConverterOptionsVisible(false);
         setSplitOptionsVisible(false);
+        outputField.setVisible(false);
     }
 
     void setSplitOptionsVisible(boolean visible) {
@@ -367,12 +401,6 @@ public class FileView {
         reorderAnimation.play();
     }
 
-    private void handleBlankPassword() {
-        operationButton.disableProperty().bind(
-            passwordField.bindBlankPassword()
-        );
-    }
-
     List<int[]> getSplitRange() {
         return splitField.getRanges();
     }
@@ -381,9 +409,15 @@ public class FileView {
         return splitAllPages.isSelected();
     }
 
-    String getMetadataTitle() { return title.getText(); }
-    String getMetadataAuthor() { return author.getText(); }
-    String getMetadataKeywords() { return keywords.getText(); }
+    String getMetadataTitle() { return enabledText(title); }
+    String getMetadataAuthor() { return enabledText(author); }
+    String getMetadataKeywords() { return enabledText(keywords); }
+
+    // Text left in the fields greyed out by "clean all" must not end up in the document.
+    private String enabledText(TextField field) {
+        return field.isDisable() ? "" : field.getText();
+    }
+
     boolean isNuclearMetadata() { return nuclearMetadata.isSelected(); }
 
     void setOnOperationStarted(Runnable callback) {
@@ -415,6 +449,18 @@ public class FileView {
         flowPane.getChildren().clear();
     }
 
+    StackPane getFilesPane() {
+        return filesPane;
+    }
+
+    Region getDropFrame() {
+        return dropFrame;
+    }
+
+    OutputField getOutputField() {
+        return outputField;
+    }
+
     void setPasswordFieldVisible(boolean visible) {
         passwordField.setPasswordFieldVisible(visible);
     }
@@ -425,6 +471,10 @@ public class FileView {
 
     char[] getPassword() {
         return passwordField.getPassword();
+    }
+
+    boolean isPasswordConfirmed() {
+        return passwordField.isConfirmed();
     }
 
     void clearPassword() {

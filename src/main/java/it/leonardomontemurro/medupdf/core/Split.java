@@ -33,19 +33,26 @@ public class Split {
     private final List<File> sources;
     private final List<int[]> ranges;
     private final boolean isSplitAllPagesSelected;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
-    public Split(List<File> files, List<int[]> ranges, boolean isSplitAllChecked)  {
+    public Split(List<File> files, List<int[]> ranges, boolean isSplitAllChecked) {
+        this(files, ranges, isSplitAllChecked, OutputTarget.DEFAULT);
+    }
+
+    public Split(List<File> files, List<int[]> ranges, boolean isSplitAllChecked, OutputTarget output) {
         this.sources = files;
         this.ranges = ranges;
         this.isSplitAllPagesSelected = isSplitAllChecked;
+        this.output = output;
     }
 
     public void execute() {
 
-        outputDirectory = sources.getFirst().getParentFile();
+        outputDirectory = output.directoryFor(sources);
         String outputDirectoryPath = outputDirectory.getAbsolutePath();
+        String outputName = output.nameOr("split");
 
         for (File source : sources) {
 
@@ -60,7 +67,7 @@ public class Split {
 
                     while(iterator.hasNext()) {
                         try(PDDocument pd = iterator.next()) {
-                            String path = FileService.getUniqueFilePath(outputDirectoryPath, "split");
+                            String path = FileService.getUniqueFilePath(outputDirectoryPath, outputName);
                             pd.save(path);
                             outputFiles.add(new File(path));
                         }
@@ -80,20 +87,20 @@ public class Split {
                             from = fileBound;
                         }
 
-                        try (PDDocument output = new PDDocument()) {
+                        try (PDDocument document = new PDDocument()) {
 
                             if (from <= to) {
                                 for (int i = from; i <= to; i++) {
-                                    output.importPage(pdDocument.getPage(i - 1));
+                                    document.importPage(pdDocument.getPage(i - 1));
                                 }
 
                             } else {
                                 for (int i = from; i >= to; i--) {
-                                    output.importPage(pdDocument.getPage(i - 1));
+                                    document.importPage(pdDocument.getPage(i - 1));
                                 }
                             }
-                            String path = FileService.getUniqueFilePath(outputDirectoryPath, "split");
-                            output.save(path);
+                            String path = FileService.getUniqueFilePath(outputDirectoryPath, outputName);
+                            document.save(path);
                             outputFiles.add(new File(path));
                         }
                     }

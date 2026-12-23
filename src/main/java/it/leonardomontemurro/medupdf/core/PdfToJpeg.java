@@ -33,20 +33,29 @@ import java.util.List;
 public class PdfToJpeg {
     private final List<File> sources;
     private final int dpi;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
-    public PdfToJpeg(List<File> files, int dpi)  {
+    public PdfToJpeg(List<File> files, int dpi) {
+        this(files, dpi, OutputTarget.DEFAULT);
+    }
+
+    public PdfToJpeg(List<File> files, int dpi, OutputTarget output) {
         this.sources = files;
         this.dpi = dpi;
+        this.output = output;
     }
 
     public void execute() {
-        outputDirectory = sources.getFirst().getParentFile();
+        outputDirectory = output.directoryFor(sources);
 
         for (File pdf : sources) {
             String cleanName = pdf.getName().replaceFirst("(?i)\\.pdf$", "");
-            File outputDir = FileService.createDir(pdf, cleanName, "_images");
+            File target = output.directory() == null ? pdf : new File(output.directory(), pdf.getName());
+            File outputDir = output.name().isEmpty()
+                    ? FileService.createDir(target, cleanName, "_images")
+                    : FileService.createDir(target, output.name(), "");
             outputFiles.add(outputDir);
 
             try (PDDocument document = Loader.loadPDF(pdf)) {

@@ -31,18 +31,24 @@ public class Unprotect {
 
     private final List<File> sources;
     private final char[] password;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
-    public Unprotect(List<File> files, char[] password)  {
+    public Unprotect(List<File> files, char[] password) {
+        this(files, password, OutputTarget.DEFAULT);
+    }
+
+    public Unprotect(List<File> files, char[] password, OutputTarget output) {
         this.sources = files;
         this.password = password;
+        this.output = output;
     }
 
     public boolean execute() {
         String pwd = new String(password);
         boolean anyEncrypted = false;
-        outputDirectory = sources.getFirst().getParentFile();
+        outputDirectory = output.directoryFor(sources);
         String outputDirectoryPath = outputDirectory.getAbsolutePath();
 
         for (File pdf : sources) {
@@ -52,7 +58,7 @@ public class Unprotect {
                 if (doc.isEncrypted()) {
                     anyEncrypted = true;
                     doc.setAllSecurityToBeRemoved(true);
-                    String path = FileService.getUniqueFilePath(outputDirectoryPath, "unlocked");
+                    String path = FileService.getUniqueFilePath(outputDirectoryPath, output.nameOr("unlocked"));
                     doc.save(path);
                     outputFiles.add(new File(path));
                 }

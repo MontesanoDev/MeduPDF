@@ -103,6 +103,18 @@ public class FlattenTest {
         assertEquals(1, outputCount, "Only the form-containing PDF should produce an output");
     }
 
+    @Test
+    void testFlattenUsesChosenFolderAndName() throws IOException {
+        File pdf = createPdfWithForm("form.pdf", "value");
+        File chosen = tempDir.resolve("chosen").toFile();
+        assertTrue(chosen.mkdir());
+
+        Flatten flatten = new Flatten(List.of(pdf), new OutputTarget(chosen, "report"));
+
+        assertTrue(flatten.execute());
+        assertEquals(List.of(new File(chosen, "report.pdf")), flatten.getOutputFiles());
+    }
+
     private File createPdfWithForm(String name, String value) throws IOException {
         File f = new File(tempDir.toFile(), name);
         try (PDDocument doc = new PDDocument()) {

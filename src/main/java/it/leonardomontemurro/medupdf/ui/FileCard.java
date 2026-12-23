@@ -42,7 +42,6 @@ public class FileCard extends VBox{
 
         Region pdfIcon = new Region();
         pdfIcon.getStyleClass().add("pdfIcon");
-        pdfIcon.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         this.file = file;
 

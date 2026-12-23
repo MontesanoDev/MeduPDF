@@ -32,18 +32,24 @@ public class Protect {
 
     private final List<File> sources;
     private final char[] password;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
-    public Protect(List<File> files, char[] password)  {
+    public Protect(List<File> files, char[] password) {
+        this(files, password, OutputTarget.DEFAULT);
+    }
+
+    public Protect(List<File> files, char[] password, OutputTarget output) {
         this.sources = files;
         this.password = password;
+        this.output = output;
     }
 
     public void execute() {
         int keyLength = 256;
         String pwd = new String(password);
-        outputDirectory = sources.getFirst().getParentFile();
+        outputDirectory = output.directoryFor(sources);
         String outputDirectoryPath = outputDirectory.getAbsolutePath();
 
         for (File pdf : sources) {
@@ -52,7 +58,7 @@ public class Protect {
                 StandardProtectionPolicy spp = new StandardProtectionPolicy(pwd, pwd, ap);
                 spp.setEncryptionKeyLength(keyLength);
                 doc.protect(spp);
-                String path = FileService.getUniqueFilePath(outputDirectoryPath, "protected");
+                String path = FileService.getUniqueFilePath(outputDirectoryPath, output.nameOr("protected"));
                 doc.save(path);
                 outputFiles.add(new File(path));
             } catch (Exception e) {

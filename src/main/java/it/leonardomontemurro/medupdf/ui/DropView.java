@@ -22,6 +22,7 @@ import it.leonardomontemurro.medupdf.util.AlertService;
 import it.leonardomontemurro.medupdf.util.I18N;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.TransferMode;
@@ -65,24 +66,28 @@ public class DropView {
     }
 
     public void dragAndDrop() {
-        stackPane.setOnDragEntered(entered -> {
-            if(dragAndDropPane.isVisible()) {
-                dragAndDropPane.getStyleClass().add("dragOver");
+        acceptDrops(stackPane, dragAndDropPane);
+    }
+
+    void acceptDrops(Node target, Node dashedPane) {
+        target.setOnDragEntered(entered -> {
+            if(entered.getDragboard().hasFiles() && dashedPane.isVisible()) {
+                dashedPane.getStyleClass().add("dragOver");
             }
             entered.consume();
         });
-        stackPane.setOnDragExited(exited -> {
-            dragAndDropPane.getStyleClass().remove("dragOver");
+        target.setOnDragExited(exited -> {
+            dashedPane.getStyleClass().remove("dragOver");
             exited.consume();
         });
-        stackPane.setOnDragOver(event -> {
-            if (event.getDragboard().hasFiles() && dragAndDropPane.isVisible()) {
+        target.setOnDragOver(event -> {
+            if (event.getDragboard().hasFiles() && dashedPane.isVisible()) {
                 event.acceptTransferModes(TransferMode.COPY_OR_MOVE);
             }
             event.consume();
         });
-        stackPane.setOnDragDropped(event -> {
-            if(dragAndDropPane.isVisible()) {
+        target.setOnDragDropped(event -> {
+            if(dashedPane.isVisible()) {
                 var db = event.getDragboard();
                 List<File> pdfs = new ArrayList<>();
                 boolean success = false;
@@ -107,12 +112,11 @@ public class DropView {
     }
 
     private void buildFileChooserButton() {
-        fileChooserButton.minHeightProperty().bind(dragAndDropPane.heightProperty().divide(7));
-        fileChooserButton.maxWidthProperty().bind(dragAndDropPane.heightProperty().divide(2.5));
+        fileChooserButton.setMinHeight(48);
         fileChooserButton.setText(I18N.get("ui.drop.select"));
         fileChooserButton.setPickOnBounds(false);
         fileChooserButton.setTextAlignment(TextAlignment.CENTER);
-        fileChooserButton.getStyleClass().add("addFilesButton");
+        fileChooserButton.getStyleClass().addAll("primaryButton", "operationButton");
         fileChooserButton.translateYProperty().bind(dragAndDropPane.heightProperty().divide(4));
         fileChooserButton.setOnAction(_ -> onFileChooserAction.run());
     }

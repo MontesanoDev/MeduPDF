@@ -31,16 +31,22 @@ import java.util.List;
 public class Flatten {
 
     private final List<File> sources;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
     public Flatten(List<File> sources) {
+        this(sources, OutputTarget.DEFAULT);
+    }
+
+    public Flatten(List<File> sources, OutputTarget output) {
         this.sources = sources;
+        this.output = output;
     }
 
     public boolean execute() {
         boolean anyFlattened = false;
-        outputDirectory = sources.getFirst().getParentFile();
+        outputDirectory = output.directoryFor(sources);
         String outputDirectoryPath = outputDirectory.getAbsolutePath();
 
         for (File pdf : sources) {
@@ -51,7 +57,7 @@ public class Flatten {
                     form.refreshAppearances();
                     form.flatten();
                     anyFlattened = true;
-                    String path = FileService.getUniqueFilePath(outputDirectoryPath, "flattened");
+                    String path = FileService.getUniqueFilePath(outputDirectoryPath, output.nameOr("flattened"));
                     doc.save(path);
                     outputFiles.add(new File(path));
                 }

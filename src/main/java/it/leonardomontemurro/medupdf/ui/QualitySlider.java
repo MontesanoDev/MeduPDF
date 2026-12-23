@@ -37,7 +37,6 @@ public class QualitySlider extends Slider {
         this.setBlockIncrement(1);
         bindSliderTickLabel(this);
         this.setShowTickLabels(true);
-        this.getStyleClass().add("slider");
     }
 
     private void bindSliderTickLabel(Slider slider) {

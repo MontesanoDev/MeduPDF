@@ -39,22 +39,22 @@ public class PdfEngine {
     private Consumer<OperationResult> onOperationCompleted;
     private Consumer<List<PdfInfoData>> onPdfInfoReady;
 
-    public void convertToJpeg(List<File> pdfs, int dpi) {
+    public void convertToJpeg(List<File> pdfs, int dpi, OutputTarget output) {
         run("alert.convert.jpg.error", () -> {
-            PdfToJpeg op = new PdfToJpeg(pdfs, dpi);
+            PdfToJpeg op = new PdfToJpeg(pdfs, dpi, output);
             op.execute();
             return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });
     }
 
-    public void protectFile(List<File> pdfs, char[] password) {
+    public void protectFile(List<File> pdfs, char[] password, OutputTarget output) {
         if (!new FileService().isValidPassword(password)) {
             AlertService.warning(I18N.get("alert.blank.password"));
             return;
         }
         run("alert.protect.error", () -> {
             try {
-                Protect op = new Protect(pdfs, password);
+                Protect op = new Protect(pdfs, password, output);
                 op.execute();
                 return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
             } finally {
@@ -63,14 +63,14 @@ public class PdfEngine {
         });
     }
 
-    public void unprotectFile(List<File> pdfs, char[] password) {
+    public void unprotectFile(List<File> pdfs, char[] password, OutputTarget output) {
         if (!new FileService().isValidPassword(password)) {
             AlertService.warning(I18N.get("alert.blank.password"));
             return;
         }
         run("alert.unprotect.error", "alert.wrong.password", () -> {
             try {
-                Unprotect op = new Unprotect(pdfs, password);
+                Unprotect op = new Unprotect(pdfs, password, output);
                 if (!op.execute()) {
                     throw new NothingToProcess("alert.not.encrypted.pdf");
                 }
@@ -81,33 +81,34 @@ public class PdfEngine {
         });
     }
 
-    public void editMetadata(List<File> pdfs, String title, String author, String keywords, boolean nuclear) {
+    public void editMetadata(List<File> pdfs, String title, String author, String keywords, boolean nuclear,
+                             OutputTarget output) {
         if (!nuclear && !checkOperation(title, author, keywords)) {
             AlertService.warning(I18N.get("alert.blank.metadata.input"));
             return;
         }
         run("alert.metadata.error", () -> {
-            Metadata op = new Metadata(pdfs, title, author, keywords, nuclear);
+            Metadata op = new Metadata(pdfs, title, author, keywords, nuclear, output);
             op.execute();
             return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });
     }
 
-    public void mergeFile(List<File> pdfs) {
+    public void mergeFile(List<File> pdfs, OutputTarget output) {
         if (pdfs.size() < 2) {
             AlertService.warning(I18N.get("alert.single.file.merge.error"));
             return;
         }
         run("alert.merge.error", () -> {
-            Merge op = new Merge(pdfs);
+            Merge op = new Merge(pdfs, output);
             op.execute();
             return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });
     }
 
-    public void flattenFile(List<File> pdfs) {
+    public void flattenFile(List<File> pdfs, OutputTarget output) {
         run("alert.flatten.error", () -> {
-            Flatten op = new Flatten(pdfs);
+            Flatten op = new Flatten(pdfs, output);
             if (!op.execute()) {
                 throw new NothingToProcess("alert.no.form.pdf");
             }
@@ -115,9 +116,9 @@ public class PdfEngine {
         });
     }
 
-    public void splitFile(List<File> pdfs, List<int[]> ranges, boolean isSplitAllPagesSelected) {
+    public void splitFile(List<File> pdfs, List<int[]> ranges, boolean isSplitAllPagesSelected, OutputTarget output) {
         run("alert.split.error", () -> {
-            Split op = new Split(pdfs, ranges, isSplitAllPagesSelected);
+            Split op = new Split(pdfs, ranges, isSplitAllPagesSelected, output);
             op.execute();
             return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });

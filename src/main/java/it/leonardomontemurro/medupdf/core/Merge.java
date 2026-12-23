@@ -31,11 +31,17 @@ import java.util.List;
 public class Merge {
 
     private final List<File> sources;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
-    public Merge(List<File> files)  {
+    public Merge(List<File> files) {
+        this(files, OutputTarget.DEFAULT);
+    }
+
+    public Merge(List<File> files, OutputTarget output) {
         this.sources = files;
+        this.output = output;
     }
 
     public void execute() {
@@ -45,8 +51,8 @@ public class Merge {
                 merger.addSource(pdf);
             }
 
-            outputDirectory = sources.getFirst().getParentFile();
-            String finalPath = FileService.getUniqueFilePath(outputDirectory.getAbsolutePath(), "merged");
+            outputDirectory = output.directoryFor(sources);
+            String finalPath = FileService.getUniqueFilePath(outputDirectory.getAbsolutePath(), output.nameOr("merged"));
             merger.setDestinationFileName(finalPath);
 
             merger.mergeDocuments(IOUtils.createMemoryOnlyStreamCache(), CompressParameters.DEFAULT_COMPRESSION);

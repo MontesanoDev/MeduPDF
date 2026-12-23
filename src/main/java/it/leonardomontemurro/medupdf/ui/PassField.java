@@ -19,8 +19,6 @@
 package it.leonardomontemurro.medupdf.ui;
 
 import it.leonardomontemurro.medupdf.util.I18N;
-import javafx.beans.binding.Bindings;
-import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.PasswordField;
@@ -64,28 +62,8 @@ public class PassField {
         confirmPassword.setText("");
     }
 
-    ObservableValue<? extends Boolean> bindBlankPassword() {
-        return Bindings.createBooleanBinding(() -> {
-            String t1 = password.getText();
-            String t2 = confirmPassword.getText();
-            boolean isPasswordEmpty = t1 == null || t1.isEmpty();
-            boolean isConfirmPasswordEmpty = t2 == null || t2.isEmpty();
-
-            if (!passwordField.isVisible()) {
-                return false;
-            }
-
-            if (!confirmPassword.isVisible()) {
-                return isPasswordEmpty;
-            }
-
-            return isPasswordEmpty || isConfirmPasswordEmpty || !t1.equals(t2);
-        },
-        password.textProperty(),
-        confirmPassword.textProperty(),
-        confirmPassword.visibleProperty(),
-        passwordField.visibleProperty()
-        );
+    boolean isConfirmed() {
+        return !confirmPassword.isVisible() || password.getText().equals(confirmPassword.getText());
     }
 
     VBox getPasswordField() {

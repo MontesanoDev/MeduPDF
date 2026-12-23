@@ -34,19 +34,25 @@ public class Metadata {
     private final String author;
     private final String keywords;
     private final boolean nuclear;
+    private final OutputTarget output;
     private File outputDirectory;
     private final List<File> outputFiles = new ArrayList<>();
 
     public Metadata(List<File> sources, String title, String author, String keywords, boolean nuclear) {
+        this(sources, title, author, keywords, nuclear, OutputTarget.DEFAULT);
+    }
+
+    public Metadata(List<File> sources, String title, String author, String keywords, boolean nuclear, OutputTarget output) {
         this.sources = sources;
         this.title = title;
         this.author = author;
         this.keywords = keywords;
         this.nuclear = nuclear;
+        this.output = output;
     }
 
     public void execute() {
-        outputDirectory = sources.getFirst().getParentFile();
+        outputDirectory = output.directoryFor(sources);
         String outputDirectoryPath = outputDirectory.getAbsolutePath();
 
         for (File pdf : sources) {
@@ -62,7 +68,7 @@ public class Metadata {
                 if (!keywords.isBlank()) info.setKeywords(keywords);
 
                 doc.setDocumentInformation(info);
-                String path = FileService.getUniqueFilePath(outputDirectoryPath, "metadata");
+                String path = FileService.getUniqueFilePath(outputDirectoryPath, output.nameOr("metadata"));
                 doc.save(path);
                 outputFiles.add(new File(path));
             } catch (Exception e) {

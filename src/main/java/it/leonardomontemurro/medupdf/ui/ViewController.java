@@ -20,13 +20,17 @@ package it.leonardomontemurro.medupdf.ui;
 import it.leonardomontemurro.medupdf.PdfEngine;
 import it.leonardomontemurro.medupdf.PdfOperation;
 import it.leonardomontemurro.medupdf.core.OperationResult;
+import it.leonardomontemurro.medupdf.core.OutputTarget;
+import it.leonardomontemurro.medupdf.util.AlertService;
 import it.leonardomontemurro.medupdf.util.FileService;
+import it.leonardomontemurro.medupdf.util.I18N;
 
 import it.leonardomontemurro.medupdf.util.InputSC;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.Stage;
 import java.io.File;
 import java.util.ArrayList;
@@ -34,6 +38,7 @@ import java.util.List;
 
 
 import static it.leonardomontemurro.medupdf.PdfOperation.MERGE;
+import static it.leonardomontemurro.medupdf.PdfOperation.PDFINFO;
 
 public class ViewController {
     private final View view;
@@ -73,10 +78,12 @@ public class ViewController {
         this.pdfEngine.setOnPdfInfoReady(this.resultView::buildInfoCards);
         this.pdfEngine.setOnPdfInfoCompleted(this::showInfo);
         this.view.setOnOperationSelected(this::onOperationChanged);
-        this.dropView.setOnFilesDropped(this::onFilesDropped);
+        this.dropView.setOnFilesDropped(this::addFiles);
         this.dropView.setBackButtonAction(this::backScene);
 
         this.dropView.setOnFileChooserAction(this::getFiles);
+        this.dropView.acceptDrops(fileView.getFilesPane(), fileView.getDropFrame());
+        this.fileView.getOutputField().setOnChooseFolder(this::chooseOutputDirectory);
         this.fileView.setOnOperationStarted(this::onOperationStarted);
         this.resultView.setOnHomeSelected(this::backToHome);
 
@@ -106,8 +113,20 @@ public class ViewController {
     private void getFiles () {
         List<File> files = fileService.getFileChooser().showOpenMultipleDialog(stage);
         if(files != null){
-            pdfFiles.addAll(files);
-            buildFlowPane();
+            addFiles(files);
+        }
+    }
+
+    private void chooseOutputDirectory() {
+        DirectoryChooser chooser = new DirectoryChooser();
+        chooser.setTitle(I18N.get("ui.output.folder"));
+        File current = fileView.getOutputField().getTarget().directoryFor(pdfFiles);
+        if (current.isDirectory()) {
+            chooser.setInitialDirectory(current);
+        }
+        File directory = chooser.showDialog(stage);
+        if (directory != null) {
+            fileView.getOutputField().setDirectory(directory);
         }
     }
 
@@ -117,18 +136,17 @@ public class ViewController {
         StackPane.setAlignment(fileView.getBorderPane(), Pos.CENTER);
     }
 
-    private void buildFlowPane() {
+    private void addFiles(List<File> files) {
         fileView.setFileViewVisible(true);
         checkOperation();
-        int count = 1;
-        for(File file : pdfFiles){
-            TextField textField = fileView.buildCard(file, count, this::reorderFiles);
+        for(File file : files){
+            pdfFiles.add(file);
+            TextField textField = fileView.buildCard(file, pdfFiles.size(), this::reorderFiles);
             textFields.add(textField);
             if (currentOperation != MERGE) {
                 textField.setEditable(false);
                 textField.setMouseTransparent(true);
             }
-            count++;
         }
         clearScene();
     }
@@ -146,6 +164,7 @@ public class ViewController {
     }
 
     private void checkOperation() {
+        fileView.getOutputField().setVisible(currentOperation != PDFINFO);
         switch (currentOperation) {
             case METADATA -> fileView.setMetadataInfoVisible(true);
             case PROTECT -> {
@@ -173,11 +192,6 @@ public class ViewController {
         resultView.getProgressIndicator().toFront();
     }
 
-    private void onFilesDropped(List<File> files) {
-        pdfFiles.addAll(files);
-        buildFlowPane();
-    }
-
     private void handleOperationStart() {
         resultView.start();
         clearScene();
@@ -193,29 +207,37 @@ public class ViewController {
     }
 
     private void onOperationStarted() {
+        OutputTarget output = fileView.getOutputField().getTarget();
         switch (currentOperation) {
             case METADATA -> pdfEngine.editMetadata(
                     pdfFiles,
                     fileView.getMetadataTitle(),
                     fileView.getMetadataAuthor(),
                     fileView.getMetadataKeywords(),
-                    fileView.isNuclearMetadata()
+                    fileView.isNuclearMetadata(),
+                    output
             );
-            case PROTECT -> pdfEngine.protectFile(pdfFiles, fileView.getPassword());
-            case UNLOCK -> pdfEngine.unprotectFile(pdfFiles, fileView.getPassword());
-            case PDFTOJPEG -> pdfEngine.convertToJpeg(pdfFiles, fileView.getDpi());
+            case PROTECT -> {
+                if (fileView.isPasswordConfirmed()) {
+                    pdfEngine.protectFile(pdfFiles, fileView.getPassword(), output);
+                } else {
+                    AlertService.warning(I18N.get("alert.password.mismatch"));
+                }
+            }
+            case UNLOCK -> pdfEngine.unprotectFile(pdfFiles, fileView.getPassword(), output);
+            case PDFTOJPEG -> pdfEngine.convertToJpeg(pdfFiles, fileView.getDpi(), output);
             case MERGE -> {
                 List<File> orderedFiles = new ArrayList<>(pdfFiles);
                 if (fileService.orderFiles(orderedFiles, textFields)) {
-                    pdfEngine.mergeFile(orderedFiles);
+                    pdfEngine.mergeFile(orderedFiles, output);
                 }
             }
-            case FLATTEN -> pdfEngine.flattenFile(pdfFiles);
+            case FLATTEN -> pdfEngine.flattenFile(pdfFiles, output);
             case SPLIT -> {
                 if(fileView.isSplitAllPagesSelected()) {
-                    pdfEngine.splitFile(pdfFiles, null, fileView.isSplitAllPagesSelected());
+                    pdfEngine.splitFile(pdfFiles, null, fileView.isSplitAllPagesSelected(), output);
                 } else if (!fileView.getSplitRange().isEmpty()){
-                    pdfEngine.splitFile(pdfFiles, fileView.getSplitRange(), fileView.isSplitAllPagesSelected());
+                    pdfEngine.splitFile(pdfFiles, fileView.getSplitRange(), fileView.isSplitAllPagesSelected(), output);
                 }
             }
             case PDFINFO -> pdfEngine.pdfInfo(pdfFiles);
@@ -242,6 +264,7 @@ public class ViewController {
         pdfFiles.clear();
         textFields.clear();
         fileView.clearPassword();
+        fileView.getOutputField().clear();
     }
 
     private void backScene() {
