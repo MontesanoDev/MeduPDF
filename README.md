@@ -93,7 +93,7 @@ On Windows:
 .\mvnw.cmd javafx:run
 ```
 
-To build the executable JAR for your platform, run `./mvnw -Pstandalone clean package` (on Windows, `.\mvnw.cmd -Pstandalone clean package`). Start it with `java -jar target/MeduPDF-0.2.0-standalone.jar`.
+To build the executable JAR for your platform, run `./mvnw -Pstandalone clean package` (on Windows, `.\mvnw.cmd -Pstandalone clean package`). Start it with `java -jar target/MeduPDF-0.3.0-standalone.jar`.
 
 ## Contributing
 PRs are welcome but the feature scope is closed. Bug fixes, UX polish, translations, performance tweaks and Linux fixes are all fair game. New PDF operations and anything that talks to the network are not.
