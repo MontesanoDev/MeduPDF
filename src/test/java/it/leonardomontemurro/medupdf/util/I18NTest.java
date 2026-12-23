@@ -30,8 +30,10 @@ public class I18NTest {
         for (String op : ops) {
             String nameKey = "op." + op + ".name";
             String descKey = "op." + op + ".desc";
+            String titleKey = "op." + op + ".title";
             assertNotEquals("!" + nameKey + "!", I18N.get(nameKey), "Missing " + nameKey);
             assertNotEquals("!" + descKey + "!", I18N.get(descKey), "Missing " + descKey);
+            assertNotEquals("!" + titleKey + "!", I18N.get(titleKey), "Missing " + titleKey);
         }
     }
 

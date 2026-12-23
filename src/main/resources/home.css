@@ -42,18 +42,19 @@
 }
 
 .homeButton {
-    -fx-background-radius: 20px;
-    -fx-border-radius: 18px;
-    -fx-border-color: #bd93f9;
-    -fx-border-width: 2px;
-    -fx-alignment: TOP_CENTER;
-    -fx-content-display: TOP;
-    -fx-padding: 50 10 10 10;
+    -fx-background-color: #11161d;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-border-color: #3b3d4d;
+    -fx-border-width: 1.5px;
+    -fx-alignment: TOP_LEFT;
+    -fx-padding: 24px;
 }
 
 .homeButton:hover {
-    -fx-background-color: rgba(187, 134, 252, 0.25);
-    -fx-border-color: #D7B4FF;
+    -fx-background-color: rgba(189, 147, 249, 0.16);
+    -fx-border-color: #bd93f9;
+    -fx-opacity: 1;
     -fx-cursor: hand;
 }
 
@@ -63,60 +64,74 @@
     -fx-scale-y: 0.98;
 }
 
-.merge{
+.homeTitle {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 18px;
+    -fx-text-fill: #f0f3f6;
+}
+
+.homeDescription {
+    -fx-font-size: 13px;
+    -fx-text-fill: #9ea3ae;
+}
+
+.merge,
+.split,
+.protect,
+.unlock,
+.metadata,
+.pdftojpeg,
+.flatten,
+.pdfinfo {
+    -fx-background-color: #bd93f9;
+}
+
+.merge {
     -fx-shape: "m256-120-56-56 193-194q23-23 35-52t12-61v-204l-64 63-56-56 160-160 160 160-56 56-64-63v204q0 32 12 61t35 52l193 194-56 56-224-224-224 224Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 28px;
+    -fx-pref-height: 36px;
 }
 
-.split{
+.split {
     -fx-shape: "M440-160v-304L240-664v104h-80v-240h240v80H296l224 224v336h-80Zm154-376-58-58 128-126H560v-80h240v240h-80v-104L594-536Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 32px;
 }
 
-.protect{
+.protect {
     -fx-shape: "M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 32px;
+    -fx-pref-height: 42px;
 }
 
-.unlock{
+.unlock {
     -fx-shape: "M240-160h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM240-160v-400 400Zm0 80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h280v-80q0-83 58.5-141.5T720-920q83 0 141.5 58.5T920-720h-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80h120q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 38px;
+    -fx-pref-height: 42px;
 }
 
-.metadata{
+.metadata {
     -fx-shape: "M312-240q-51 0-97.5-18T131-311q-48-45-69.5-106.5T40-545q0-78 38-126.5T189-720q14 0 26.5 2.5T241-710l239 89 239-89q13-5 25.5-7.5T771-720q73 0 111 48.5T920-545q0 66-21.5 127.5T829-311q-37 35-83.5 53T648-240q-66 0-112-30l-46-30h-20l-46 30q-46 30-112 30Zm0-80q37 0 69-17.5t59-42.5h80q27 25 59 42.5t69 17.5q36 0 69.5-12.5T777-371q34-34 48.5-80t14.5-94q0-41-17-68.5T769-640q-3 0-22 4L480-536 213-636q-5-2-10.5-3t-11.5-1q-37 0-54 27t-17 68q0 49 14.5 95t49.5 80q26 25 59 37.5t69 12.5Zm49-60q37 0 58-16.5t21-45.5q0-49-64.5-93.5T239-580q-37 0-58 16.5T160-518q0 49 64.5 93.5T361-380Zm-6-60q-38 0-82.5-25T220-516q5-2 11.5-3.5T245-521q38 0 82.5 25.5T380-444q-5 2-11.5 3t-13.5 1Zm244 61q72 0 136.5-45t64.5-94q0-29-20.5-46T721-581q-72 0-136.5 45T520-442q0 29 21 46t58 17Zm6-61q-7 0-13-1t-11-3q8-26 52.5-51t82.5-25q7 0 13 1t11 3q-8 26-52.5 51T605-440Zm-125-40Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 44px;
+    -fx-pref-height: 24px;
 }
 
-.pdftojpeg{
+.pdftojpeg {
     -fx-shape: "M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 36px;
+    -fx-pref-height: 36px;
 }
 
-.flatten{
+.flatten {
     -fx-shape: "M160-120q-33 0-56.5-23.5T80-200v-560q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v560q0 33-23.5 56.5T800-120H160Zm0-80h640v-560H160v560Zm40-80h200v-80H200v80Zm382-80 198-198-57-57-141 142-57-57-56 57 113 113Zm-382-80h200v-80H200v80Zm0-160h200v-80H200v80Zm-40 400v-560 560Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 40px;
+    -fx-pref-height: 36px;
 }
 
-.pdfinfo{
+.pdfinfo {
     -fx-shape: "M200-800v241-1 400-640 200-200Zm0 720q-33 0-56.5-23.5T120-160v-640q0-33 23.5-56.5T200-880h320l240 240v100q-19-8-39-12.5t-41-6.5v-41H480v-200H200v640h241q16 24 36 44.5T521-80H200Zm531-149q29-29 29-71t-29-71q-29-29-71-29t-71 29q-29 29-29 71t29 71q29 29 71 29t71-29ZM864-40 756-148q-21 14-45.5 21t-50.5 7q-75 0-127.5-52.5T480-300q0-75 52.5-127.5T660-480q75 0 127.5 52.5T840-300q0 26-7 50.5T812-204L920-96l-56 56Z";
-    -fx-background-color: WHITE;
-    -fx-pref-height: 62px;
-    -fx-pref-width: 48px;
+    -fx-pref-width: 40px;
+    -fx-pref-height: 42px;
 }
 
 .dragAndDropArea,
