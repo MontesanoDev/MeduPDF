@@ -120,6 +120,9 @@ public class PdfEngine {
         run("alert.split.error", () -> {
             Split op = new Split(pdfs, ranges, isSplitAllPagesSelected, output);
             op.execute();
+            if (op.getOutputFiles().isEmpty()) {
+                throw new NothingToProcess("alert.split.no.pages");
+            }
             return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });
     }
@@ -161,7 +164,7 @@ public class PdfEngine {
 
     private static boolean isPasswordError(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof InvalidPasswordException) {
+            if (cause instanceof InvalidPasswordException || cause instanceof ProtectedPdfException) {
                 return true;
             }
         }

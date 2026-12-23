@@ -57,6 +57,15 @@ public class PdfToJpegTest {
     }
 
     @Test
+    void testUnreadablePdfLeavesNoFolder() throws IOException {
+        File broken = tempDir.resolve("broken.pdf").toFile();
+        Files.writeString(broken.toPath(), "not a pdf");
+
+        assertThrows(RuntimeException.class, () -> new PdfToJpeg(List.of(broken), 72).execute());
+        assertFalse(Files.exists(tempDir.resolve("broken_images")));
+    }
+
+    @Test
     void testNonPdfThrows() throws IOException {
         File txt = new File(tempDir.toFile(), "fake.txt");
         Files.write(txt.toPath(), "not a pdf".getBytes());

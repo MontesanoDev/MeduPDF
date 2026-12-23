@@ -57,6 +57,7 @@ public class Metadata {
 
         for (File pdf : sources) {
             try (PDDocument doc = Loader.loadPDF(pdf)) {
+                ProtectedPdfException.check(doc);
                 PDDocumentInformation info = nuclear ? new PDDocumentInformation() : doc.getDocumentInformation();
 
                 if (nuclear) {

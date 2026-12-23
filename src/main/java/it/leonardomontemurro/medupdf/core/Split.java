@@ -80,6 +80,9 @@ public class Split {
                         int to = range[1];
                         int fileBound = pdDocument.getNumberOfPages();
 
+                        if (from > fileBound && to > fileBound) {
+                            continue;
+                        }
                         if(to > fileBound){
                             to = fileBound;
                         }

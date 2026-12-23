@@ -78,6 +78,26 @@ class SplitTest {
     }
 
     @Test
+    void testRangeOutsideTheDocumentCreatesNothing() throws IOException {
+        File source = createPdf("source.pdf", 100, 200, 300);
+
+        Split split = new Split(List.of(source), List.of(new int[]{5, 9}), false);
+        split.execute();
+
+        assertTrue(split.getOutputFiles().isEmpty());
+        assertTrue(splitOutputs().isEmpty());
+    }
+
+    @Test
+    void testRangeEndingAfterTheDocumentStopsAtTheLastPage() throws IOException {
+        File source = createPdf("source.pdf", 100, 200, 300);
+
+        new Split(List.of(source), List.of(new int[]{2, 9}), false).execute();
+
+        assertEquals(2, pageCount(tempDir.resolve("split.pdf")));
+    }
+
+    @Test
     void testReverseRangeKeepsRequestedOrder() throws IOException {
         File source = createPdf("source.pdf", 100, 200, 300);
 

@@ -52,13 +52,13 @@ public class PdfToJpeg {
 
         for (File pdf : sources) {
             String cleanName = pdf.getName().replaceFirst("(?i)\\.pdf$", "");
-            File target = output.directory() == null ? pdf : new File(output.directory(), pdf.getName());
-            File outputDir = output.name().isEmpty()
-                    ? FileService.createDir(target, cleanName, "_images")
-                    : FileService.createDir(target, output.name(), "");
-            outputFiles.add(outputDir);
-
             try (PDDocument document = Loader.loadPDF(pdf)) {
+                File target = output.directory() == null ? pdf : new File(output.directory(), pdf.getName());
+                File outputDir = output.name().isEmpty()
+                        ? FileService.createDir(target, cleanName, "_images")
+                        : FileService.createDir(target, output.name(), "");
+                outputFiles.add(outputDir);
+
                 PDFRenderer pdfRenderer = new PDFRenderer(document);
 
                 for (int pageIndex = 0; pageIndex < document.getNumberOfPages(); pageIndex++) {

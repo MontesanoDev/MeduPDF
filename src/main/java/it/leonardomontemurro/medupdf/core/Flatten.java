@@ -53,6 +53,7 @@ public class Flatten {
             try (PDDocument doc = Loader.loadPDF(pdf)) {
                 PDAcroForm form = doc.getDocumentCatalog().getAcroForm();
                 if (form != null && !form.getFields().isEmpty()) {
+                    ProtectedPdfException.check(doc);
                     form.setNeedAppearances(false);
                     form.refreshAppearances();
                     form.flatten();
