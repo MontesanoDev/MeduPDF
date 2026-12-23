@@ -63,10 +63,13 @@ public class ResultView {
     }
 
     private void buildScene() {
-        BooleanBinding resultVisible = progressIndicator.visibleProperty().not().and(scrollPane.visibleProperty().not());
+        BooleanBinding finished = progressIndicator.visibleProperty().not();
+        BooleanBinding resultVisible = finished.and(scrollPane.visibleProperty().not());
 
         resultTitle.setText(I18N.get("result.title"));
         resultTitle.getStyleClass().add("resultTitle");
+        resultTitle.visibleProperty().bind(finished);
+        resultTitle.managedProperty().bind(finished);
 
         resultBox.getChildren().addAll(buildResultCard(), buildResultButtons());
         resultBox.setAlignment(Pos.CENTER);
@@ -75,8 +78,8 @@ public class ResultView {
 
         backToHome.setText(I18N.get("result.home"));
         backToHome.getStyleClass().addAll("linkButton", "homeLink");
-        backToHome.visibleProperty().bind(progressIndicator.visibleProperty().not());
-        backToHome.managedProperty().bind(backToHome.visibleProperty());
+        backToHome.visibleProperty().bind(finished);
+        backToHome.managedProperty().bind(finished);
         backToHome.setOnAction(_ -> onHomeSelected.run());
 
         sceneContainer.setAlignment(Pos.CENTER);
