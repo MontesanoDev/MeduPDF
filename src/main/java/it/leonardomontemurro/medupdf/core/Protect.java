@@ -25,6 +25,7 @@ import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Protect {
@@ -32,6 +33,7 @@ public class Protect {
     private final List<File> sources;
     private final char[] password;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public Protect(List<File> files, char[] password)  {
         this.sources = files;
@@ -50,7 +52,9 @@ public class Protect {
                 StandardProtectionPolicy spp = new StandardProtectionPolicy(pwd, pwd, ap);
                 spp.setEncryptionKeyLength(keyLength);
                 doc.protect(spp);
-                doc.save(FileService.getUniqueFilePath(outputDirectoryPath, "protected"));
+                String path = FileService.getUniqueFilePath(outputDirectoryPath, "protected");
+                doc.save(path);
+                outputFiles.add(new File(path));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -59,5 +63,9 @@ public class Protect {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 }

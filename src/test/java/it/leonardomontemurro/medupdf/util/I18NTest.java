@@ -16,7 +16,7 @@ public class I18NTest {
     void testCoreKeysExist() {
         assertNotEquals("!op.merge.name!", I18N.get("op.merge.name"));
         assertNotEquals("!op.merge.desc!", I18N.get("op.merge.desc"));
-        assertNotEquals("!ui.execute!", I18N.get("ui.execute"));
+        assertNotEquals("!op.merge.action!", I18N.get("op.merge.action"));
         assertNotEquals("!alert.title.error!", I18N.get("alert.title.error"));
         assertNotEquals("!alert.title.warning!", I18N.get("alert.title.warning"));
         assertNotEquals("!alert.blank.password!", I18N.get("alert.blank.password"));

@@ -24,6 +24,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Unprotect {
@@ -31,6 +32,7 @@ public class Unprotect {
     private final List<File> sources;
     private final char[] password;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public Unprotect(List<File> files, char[] password)  {
         this.sources = files;
@@ -50,7 +52,9 @@ public class Unprotect {
                 if (doc.isEncrypted()) {
                     anyEncrypted = true;
                     doc.setAllSecurityToBeRemoved(true);
-                    doc.save(FileService.getUniqueFilePath(outputDirectoryPath, "unlocked"));
+                    String path = FileService.getUniqueFilePath(outputDirectoryPath, "unlocked");
+                    doc.save(path);
+                    outputFiles.add(new File(path));
                 }
 
             } catch (IOException e) {
@@ -62,5 +66,9 @@ public class Unprotect {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 }

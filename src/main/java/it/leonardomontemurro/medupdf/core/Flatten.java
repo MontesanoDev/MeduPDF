@@ -25,12 +25,14 @@ import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Flatten {
 
     private final List<File> sources;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public Flatten(List<File> sources) {
         this.sources = sources;
@@ -49,7 +51,9 @@ public class Flatten {
                     form.refreshAppearances();
                     form.flatten();
                     anyFlattened = true;
-                    doc.save(FileService.getUniqueFilePath(outputDirectoryPath, "flattened"));
+                    String path = FileService.getUniqueFilePath(outputDirectoryPath, "flattened");
+                    doc.save(path);
+                    outputFiles.add(new File(path));
                 }
             } catch (IOException e) {
                 throw new RuntimeException(e);
@@ -60,5 +64,9 @@ public class Flatten {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 }

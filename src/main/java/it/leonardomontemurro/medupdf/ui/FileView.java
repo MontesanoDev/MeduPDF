@@ -95,8 +95,9 @@ public class FileView {
         buildConverterOptions();
         buildSplitRange();
 
-        operationButton.getStyleClass().add("operationButton");
-        operationButton.setText(I18N.get("ui.execute"));
+        operationButton.getStyleClass().addAll("primaryButton", "operationButton");
+        operationButton.setMaxWidth(Double.MAX_VALUE);
+        VBox.setMargin(operationButton, new Insets(0, 20, 0, 20));
         operationButton.setOnAction(_ -> onOperationStarted.run());
 
         Region spacer = new Region();
@@ -430,9 +431,10 @@ public class FileView {
         passwordField.clearPassword();
     }
 
-    void setOperationName(String name, String description){
+    void setOperationName(String name, String description, String action){
         operationName.setText(name.toUpperCase());
         descriptionName.setText(description);
+        operationButton.setText(action);
         operationName.setTextAlignment(TextAlignment.CENTER);
         descriptionName.setTextAlignment(TextAlignment.CENTER);
     }

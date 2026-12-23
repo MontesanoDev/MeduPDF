@@ -43,4 +43,8 @@ public enum PdfOperation {
     public String getDescription() {
         return I18N.get(key + ".desc");
     }
+
+    public String getAction() {
+        return I18N.get(key + ".action");
+    }
 }

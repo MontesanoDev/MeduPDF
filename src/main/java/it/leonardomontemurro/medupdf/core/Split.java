@@ -24,6 +24,7 @@ import org.apache.pdfbox.multipdf.Splitter;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -33,6 +34,7 @@ public class Split {
     private final List<int[]> ranges;
     private final boolean isSplitAllPagesSelected;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public Split(List<File> files, List<int[]> ranges, boolean isSplitAllChecked)  {
         this.sources = files;
@@ -58,7 +60,9 @@ public class Split {
 
                     while(iterator.hasNext()) {
                         try(PDDocument pd = iterator.next()) {
-                            pd.save(FileService.getUniqueFilePath(outputDirectoryPath, "split"));
+                            String path = FileService.getUniqueFilePath(outputDirectoryPath, "split");
+                            pd.save(path);
+                            outputFiles.add(new File(path));
                         }
                     }
                 } else {
@@ -88,9 +92,9 @@ public class Split {
                                     output.importPage(pdDocument.getPage(i - 1));
                                 }
                             }
-                            output.save(
-                                    FileService.getUniqueFilePath(outputDirectoryPath, "split")
-                            );
+                            String path = FileService.getUniqueFilePath(outputDirectoryPath, "split");
+                            output.save(path);
+                            outputFiles.add(new File(path));
                         }
                     }
                 }
@@ -103,6 +107,10 @@ public class Split {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 
 }

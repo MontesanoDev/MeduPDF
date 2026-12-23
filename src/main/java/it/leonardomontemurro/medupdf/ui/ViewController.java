@@ -19,6 +19,7 @@ package it.leonardomontemurro.medupdf.ui;
 
 import it.leonardomontemurro.medupdf.PdfEngine;
 import it.leonardomontemurro.medupdf.PdfOperation;
+import it.leonardomontemurro.medupdf.core.OperationResult;
 import it.leonardomontemurro.medupdf.util.FileService;
 
 import it.leonardomontemurro.medupdf.util.InputSC;
@@ -165,12 +166,9 @@ public class ViewController {
         view.addToStackPane(dropView.getTop());
         view.addToStackPane(dropView.getFileChooserButton());
         view.addToStackPane(dropView.getBackButton());
-        view.addToStackPane(resultView.getBackToHome());
 
         StackPane.setAlignment(dropView.getBackButton(), Pos.TOP_LEFT);
         StackPane.setMargin(dropView.getBackButton(), new Insets(20, 0, 0, 20));
-        StackPane.setAlignment(resultView.getBackToHome(), Pos.TOP_RIGHT);
-        StackPane.setMargin(resultView.getBackToHome(), new Insets(20, 20, 0, 20));
         dropView.setBackButtonToFront();
         resultView.getProgressIndicator().toFront();
     }
@@ -185,8 +183,8 @@ public class ViewController {
         clearScene();
     }
 
-    private void handleOperationComplete(File outputDirectory) {
-        resultView.complete(outputDirectory);
+    private void handleOperationComplete(OperationResult result) {
+        resultView.complete(result);
     }
 
     private void handleOperationAborted() {
@@ -226,7 +224,7 @@ public class ViewController {
 
     private void onOperationChanged(PdfOperation operation) {
         dropView.setOperationTitle(operation.getName());
-        fileView.setOperationName(operation.getName(), operation.getDescription());
+        fileView.setOperationName(operation.getName(), operation.getDescription(), operation.getAction());
         view.setHomeVisible(false);
         dropView.setDropViewSceneVisible(true);
 

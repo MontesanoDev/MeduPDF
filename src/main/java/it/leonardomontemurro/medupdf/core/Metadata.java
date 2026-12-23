@@ -24,6 +24,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Metadata {
@@ -34,6 +35,7 @@ public class Metadata {
     private final String keywords;
     private final boolean nuclear;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public Metadata(List<File> sources, String title, String author, String keywords, boolean nuclear) {
         this.sources = sources;
@@ -60,7 +62,9 @@ public class Metadata {
                 if (!keywords.isBlank()) info.setKeywords(keywords);
 
                 doc.setDocumentInformation(info);
-                doc.save(FileService.getUniqueFilePath(outputDirectoryPath, "metadata"));
+                String path = FileService.getUniqueFilePath(outputDirectoryPath, "metadata");
+                doc.save(path);
+                outputFiles.add(new File(path));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -69,5 +73,9 @@ public class Metadata {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 }

@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,6 +42,17 @@ class SplitTest {
         for (Path output : outputs) {
             assertEquals(1, pageCount(output));
         }
+    }
+
+    @Test
+    void testSplitReportsEveryOutputFile() throws IOException {
+        File source = createPdf("source.pdf", 100, 200, 300);
+
+        Split split = new Split(List.of(source), null, true);
+        split.execute();
+
+        assertEquals(3, split.getOutputFiles().size());
+        assertEquals(Set.copyOf(splitOutputs().stream().map(Path::toFile).toList()), Set.copyOf(split.getOutputFiles()));
     }
 
     @Test

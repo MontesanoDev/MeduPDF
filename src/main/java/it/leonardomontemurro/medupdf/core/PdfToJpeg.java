@@ -27,12 +27,14 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 public class PdfToJpeg {
     private final List<File> sources;
     private final int dpi;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public PdfToJpeg(List<File> files, int dpi)  {
         this.sources = files;
@@ -45,6 +47,7 @@ public class PdfToJpeg {
         for (File pdf : sources) {
             String cleanName = pdf.getName().replaceFirst("(?i)\\.pdf$", "");
             File outputDir = FileService.createDir(pdf, cleanName, "_images");
+            outputFiles.add(outputDir);
 
             try (PDDocument document = Loader.loadPDF(pdf)) {
                 PDFRenderer pdfRenderer = new PDFRenderer(document);
@@ -66,5 +69,9 @@ public class PdfToJpeg {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 }

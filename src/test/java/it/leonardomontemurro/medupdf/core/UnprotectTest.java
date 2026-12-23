@@ -14,6 +14,7 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 
 public class UnprotectTest {
@@ -64,8 +65,9 @@ public class UnprotectTest {
     @Test
     void testUnprotectWrongPasswordThrows() throws IOException {
         File enc = createEncryptedPdf("enc.pdf", "correct");
-        assertThrows(RuntimeException.class,
+        RuntimeException error = assertThrows(RuntimeException.class,
                 () -> new Unprotect(List.of(enc), "wrong".toCharArray()).execute());
+        assertInstanceOf(InvalidPasswordException.class, error.getCause());
     }
 
     @Test

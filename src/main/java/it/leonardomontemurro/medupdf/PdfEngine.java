@@ -23,10 +23,12 @@ import it.leonardomontemurro.medupdf.util.AlertService;
 import it.leonardomontemurro.medupdf.util.FileService;
 import it.leonardomontemurro.medupdf.util.I18N;
 import javafx.application.Platform;
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 public class PdfEngine {
@@ -34,170 +36,147 @@ public class PdfEngine {
     private Runnable onOperationStarted;
     private Runnable onOperationAborted;
     private Runnable onPdfInfoCompleted;
-    private Consumer<File> onOperationCompleted;
+    private Consumer<OperationResult> onOperationCompleted;
     private Consumer<List<PdfInfoData>> onPdfInfoReady;
 
     public void convertToJpeg(List<File> pdfs, int dpi) {
-        onOperationStarted.run();
-        Thread.startVirtualThread(() -> {
-            try {
-                PdfToJpeg op = new PdfToJpeg(pdfs, dpi);
-                op.execute();
-                notifyCompleted(op.getOutputDirectory());
-            } catch (Exception e) {
-                notifyAborted();
-                AlertService.error(I18N.get("alert.convert.jpg.error") + ": " + e.getMessage());
-            }
+        run("alert.convert.jpg.error", () -> {
+            PdfToJpeg op = new PdfToJpeg(pdfs, dpi);
+            op.execute();
+            return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });
     }
 
     public void protectFile(List<File> pdfs, char[] password) {
-        if (new FileService().isValidPassword(password)) {
-            onOperationStarted.run();
-            Thread.startVirtualThread(() -> {
-                try {
-                    Protect op = new Protect(pdfs, password);
-                    op.execute();
-                    notifyCompleted(op.getOutputDirectory());
-                } catch (Exception e) {
-                    notifyAborted();
-                    AlertService.error(I18N.get("alert.protect.error") + ": " + e.getMessage());
-                } finally {
-                    Arrays.fill(password, '\0');
-                }
-            });
-        } else {
+        if (!new FileService().isValidPassword(password)) {
             AlertService.warning(I18N.get("alert.blank.password"));
+            return;
         }
-    }
-
-    public void unprotectFile(List<File> pdfs, char[] password) {
-        if (new FileService().isValidPassword(password)) {
-            onOperationStarted.run();
-            Thread.startVirtualThread(() -> {
-                try {
-                    Unprotect op = new Unprotect(pdfs, password);
-                    boolean anyDecrypted = op.execute();
-                    if (anyDecrypted) {
-                        notifyCompleted(op.getOutputDirectory());
-                    } else {
-                        notifyAborted();
-                        AlertService.warning(I18N.get("alert.not.encrypted.pdf"));
-                    }
-                } catch (Exception e) {
-                    notifyAborted();
-                    AlertService.error(I18N.get("alert.unprotect.error") + ": " + e.getMessage());
-                } finally {
-                    Arrays.fill(password, '\0');
-                }
-            });
-        } else {
-            AlertService.warning(I18N.get("alert.blank.password"));
-        }
-    }
-
-    public void editMetadata(List<File> pdfs, String title, String author, String keywords, boolean nuclear) {
-        if(nuclear || checkOperation(title, author, keywords)) {
-            onOperationStarted.run();
-            Thread.startVirtualThread(() -> {
-                try {
-                    Metadata op = new Metadata(pdfs, title, author, keywords, nuclear);
-                    op.execute();
-                    notifyCompleted(op.getOutputDirectory());
-                } catch (Exception e) {
-                    notifyAborted();
-                    AlertService.error(I18N.get("alert.metadata.error") + ": " + e.getMessage());
-                }
-            });
-        } else {
-            AlertService.warning(I18N.get("alert.blank.metadata.input"));
-        }
-    }
-
-    public void mergeFile(List<File> pdfs) {
-        if(pdfs.size() > 1) {
-            onOperationStarted.run();
-            Thread.startVirtualThread(() -> {
-                try {
-                    Merge op = new Merge(pdfs);
-                    op.execute();
-                    notifyCompleted(op.getOutputDirectory());
-                } catch (Exception e) {
-                    notifyAborted();
-                    AlertService.error(I18N.get("alert.merge.error") + ": " + e.getMessage());
-                }
-            });
-        } else {
-            AlertService.warning(I18N.get("alert.single.file.merge.error"));
-        }
-    }
-
-    public void flattenFile(List<File> pdfs) {
-        onOperationStarted.run();
-        Thread.startVirtualThread(() -> {
+        run("alert.protect.error", () -> {
             try {
-                Flatten op = new Flatten(pdfs);
-                boolean anyFlattened = op.execute();
-                if (anyFlattened) {
-                    notifyCompleted(op.getOutputDirectory());
-                } else {
-                    notifyAborted();
-                    AlertService.warning(I18N.get("alert.no.form.pdf"));
-                }
-            } catch (Exception e) {
-                notifyAborted();
-                AlertService.error(I18N.get("alert.flatten.error") + ": " + e.getMessage());
+                Protect op = new Protect(pdfs, password);
+                op.execute();
+                return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
+            } finally {
+                Arrays.fill(password, '\0');
             }
         });
     }
 
-    public void splitFile(List<File> pdfs, List<int[]> ranges, boolean isSplitAllPagesSelected){
-        onOperationStarted.run();
-        Thread.startVirtualThread(() -> {
-            try{
-                Split op = new Split(pdfs, ranges, isSplitAllPagesSelected);
-                op.execute();
-                notifyCompleted(op.getOutputDirectory());
-            } catch (Exception e) {
-                notifyAborted();
-                AlertService.error(I18N.get("alert.split.error") + ": " + e.getMessage());
+    public void unprotectFile(List<File> pdfs, char[] password) {
+        if (!new FileService().isValidPassword(password)) {
+            AlertService.warning(I18N.get("alert.blank.password"));
+            return;
+        }
+        run("alert.unprotect.error", "alert.wrong.password", () -> {
+            try {
+                Unprotect op = new Unprotect(pdfs, password);
+                if (!op.execute()) {
+                    throw new NothingToProcess("alert.not.encrypted.pdf");
+                }
+                return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), op.getOutputFiles().size());
+            } finally {
+                Arrays.fill(password, '\0');
             }
+        });
+    }
+
+    public void editMetadata(List<File> pdfs, String title, String author, String keywords, boolean nuclear) {
+        if (!nuclear && !checkOperation(title, author, keywords)) {
+            AlertService.warning(I18N.get("alert.blank.metadata.input"));
+            return;
+        }
+        run("alert.metadata.error", () -> {
+            Metadata op = new Metadata(pdfs, title, author, keywords, nuclear);
+            op.execute();
+            return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
+        });
+    }
+
+    public void mergeFile(List<File> pdfs) {
+        if (pdfs.size() < 2) {
+            AlertService.warning(I18N.get("alert.single.file.merge.error"));
+            return;
+        }
+        run("alert.merge.error", () -> {
+            Merge op = new Merge(pdfs);
+            op.execute();
+            return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
+        });
+    }
+
+    public void flattenFile(List<File> pdfs) {
+        run("alert.flatten.error", () -> {
+            Flatten op = new Flatten(pdfs);
+            if (!op.execute()) {
+                throw new NothingToProcess("alert.no.form.pdf");
+            }
+            return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), op.getOutputFiles().size());
+        });
+    }
+
+    public void splitFile(List<File> pdfs, List<int[]> ranges, boolean isSplitAllPagesSelected) {
+        run("alert.split.error", () -> {
+            Split op = new Split(pdfs, ranges, isSplitAllPagesSelected);
+            op.execute();
+            return new OperationResult(op.getOutputDirectory(), op.getOutputFiles(), pdfs.size());
         });
     }
 
     public void pdfInfo(List<File> pdfs) {
+        run("alert.pdfinfo.error", () -> {
+            List<PdfInfoData> result = new PdfInfo(pdfs).execute();
+            Platform.runLater(() -> {
+                onPdfInfoReady.accept(result);
+                onPdfInfoCompleted.run();
+            });
+            return null;
+        });
+    }
+
+    private void run(String errorKey, Callable<OperationResult> operation) {
+        run(errorKey, "alert.password.protected.pdf", operation);
+    }
+
+    private void run(String errorKey, String passwordErrorKey, Callable<OperationResult> operation) {
         onOperationStarted.run();
         Thread.startVirtualThread(() -> {
             try {
-                List<PdfInfoData> result = new PdfInfo(pdfs).execute();
-                Platform.runLater(() -> onPdfInfoReady.accept(result));
-                notifyCompleted(null);
-                Platform.runLater(() -> onPdfInfoCompleted.run());
-            } catch (Exception e) {
-                notifyAborted();
-                AlertService.error(I18N.get("alert.pdfinfo.error") + ": " + e.getMessage());
+                OperationResult result = operation.call();
+                Platform.runLater(() -> onOperationCompleted.accept(result));
+            } catch (NothingToProcess e) {
+                Platform.runLater(onOperationAborted);
+                AlertService.warning(I18N.get(e.warningKey));
+            } catch (Exception | OutOfMemoryError e) {
+                Platform.runLater(onOperationAborted);
+                if (isPasswordError(e)) {
+                    AlertService.warning(I18N.get(passwordErrorKey));
+                } else {
+                    AlertService.error(I18N.get(errorKey) + ": " + e.getMessage());
+                }
             }
         });
+    }
+
+    private static boolean isPasswordError(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidPasswordException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean checkOperation(String title, String author, String keywords){
         return !title.isBlank() || !author.isBlank() || !keywords.isBlank();
     }
 
-    private void notifyAborted() {
-        Platform.runLater(() -> onOperationAborted.run());
-    }
-
     public void setOnOperationStarted(Runnable callback) {
         this.onOperationStarted = callback;
     }
 
-    public void setOnOperationCompleted(Consumer<File> callback) {
+    public void setOnOperationCompleted(Consumer<OperationResult> callback) {
         this.onOperationCompleted = callback;
-    }
-
-    private void notifyCompleted(File outputDirectory) {
-        Platform.runLater(() -> onOperationCompleted.accept(outputDirectory));
     }
 
     public void setOnOperationAborted(Runnable callback) {
@@ -210,5 +189,13 @@ public class PdfEngine {
 
     public void setOnPdfInfoCompleted(Runnable onPdfInfoCompleted) {
         this.onPdfInfoCompleted = onPdfInfoCompleted;
+    }
+
+    private static final class NothingToProcess extends Exception {
+        private final String warningKey;
+
+        private NothingToProcess(String warningKey) {
+            this.warningKey = warningKey;
+        }
     }
 }

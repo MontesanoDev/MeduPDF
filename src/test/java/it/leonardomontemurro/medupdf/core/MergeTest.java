@@ -33,6 +33,17 @@ public class MergeTest {
     }
 
     @Test
+    void testMergeReportsOutputFile() throws IOException {
+        File pdf1 = createPdf("a.pdf", 1);
+        File pdf2 = createPdf("b.pdf", 1);
+
+        Merge merge = new Merge(List.of(pdf1, pdf2));
+        merge.execute();
+
+        assertEquals(List.of(tempDir.resolve("merged.pdf").toFile().getAbsoluteFile()), merge.getOutputFiles());
+    }
+
+    @Test
     void testMergeSingleFile() throws IOException {
         File pdf = createPdf("solo.pdf", 1);
         assertDoesNotThrow(() -> new Merge(List.of(pdf)).execute());

@@ -25,12 +25,14 @@ import org.apache.pdfbox.pdfwriter.compress.CompressParameters;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Merge {
 
     private final List<File> sources;
     private File outputDirectory;
+    private final List<File> outputFiles = new ArrayList<>();
 
     public Merge(List<File> files)  {
         this.sources = files;
@@ -48,6 +50,7 @@ public class Merge {
             merger.setDestinationFileName(finalPath);
 
             merger.mergeDocuments(IOUtils.createMemoryOnlyStreamCache(), CompressParameters.DEFAULT_COMPRESSION);
+            outputFiles.add(new File(finalPath));
 
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -56,6 +59,10 @@ public class Merge {
 
     public File getOutputDirectory() {
         return outputDirectory;
+    }
+
+    public List<File> getOutputFiles() {
+        return outputFiles;
     }
 
 }

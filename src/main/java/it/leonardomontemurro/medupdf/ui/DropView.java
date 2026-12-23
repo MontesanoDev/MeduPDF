@@ -152,7 +152,7 @@ public class DropView {
 
     private void buildBackButton() {
         backButton.setText(I18N.get("ui.back"));
-        backButton.getStyleClass().add("backButton");
+        backButton.getStyleClass().add("linkButton");
         backButton.setVisible(false);
         backButton.setOnAction(_ -> onBackAction.run());
     }
