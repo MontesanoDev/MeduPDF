@@ -245,8 +245,8 @@ public class ViewController {
     }
 
     private void onOperationChanged(PdfOperation operation) {
-        dropView.setOperationTitle(operation.getName());
-        fileView.setOperationName(operation.getName(), operation.getDescription(), operation.getAction());
+        dropView.setOperationTitle(operation.getTitle());
+        fileView.setOperationName(operation.getTitle(), operation.getDescription(), operation.getAction());
         view.setHomeVisible(false);
         dropView.setDropViewSceneVisible(true);
 

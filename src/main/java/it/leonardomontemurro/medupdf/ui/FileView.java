@@ -108,6 +108,8 @@ public class FileView {
         buildSideBar(parentWidth);
 
         operationName.getStyleClass().add("operationName");
+        operationName.setWrapText(true);
+        operationName.setMinHeight(Region.USE_PREF_SIZE);
         descriptionName.setWrapText(true);
         buildMetadataInputFields();
         buildConverterOptions();
@@ -115,6 +117,9 @@ public class FileView {
 
         operationButton.getStyleClass().addAll("primaryButton", "operationButton");
         operationButton.setMaxWidth(Double.MAX_VALUE);
+        operationButton.setWrapText(true);
+        operationButton.setTextAlignment(TextAlignment.CENTER);
+        operationButton.setMinHeight(Region.USE_PREF_SIZE);
         VBox.setMargin(operationButton, new Insets(0, 20, 0, 20));
         operationButton.setOnAction(_ -> onOperationStarted.run());
 

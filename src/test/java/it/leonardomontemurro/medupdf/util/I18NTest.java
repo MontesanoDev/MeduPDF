@@ -14,7 +14,7 @@ public class I18NTest {
 
     @Test
     void testCoreKeysExist() {
-        assertNotEquals("!op.merge.name!", I18N.get("op.merge.name"));
+        assertNotEquals("!op.merge.title!", I18N.get("op.merge.title"));
         assertNotEquals("!op.merge.desc!", I18N.get("op.merge.desc"));
         assertNotEquals("!op.merge.action!", I18N.get("op.merge.action"));
         assertNotEquals("!alert.title.error!", I18N.get("alert.title.error"));
@@ -28,10 +28,8 @@ public class I18NTest {
     void testAllOperationKeysExist() {
         String[] ops = {"merge", "split", "flatten", "pdfinfo", "metadata", "pdftojpeg", "protect", "unlock"};
         for (String op : ops) {
-            String nameKey = "op." + op + ".name";
             String descKey = "op." + op + ".desc";
             String titleKey = "op." + op + ".title";
-            assertNotEquals("!" + nameKey + "!", I18N.get(nameKey), "Missing " + nameKey);
             assertNotEquals("!" + descKey + "!", I18N.get(descKey), "Missing " + descKey);
             assertNotEquals("!" + titleKey + "!", I18N.get(titleKey), "Missing " + titleKey);
         }
@@ -44,7 +42,7 @@ public class I18NTest {
 
     @Test
     void testGetReturnsNonEmptyString() {
-        String value = I18N.get("op.merge.name");
+        String value = I18N.get("op.merge.title");
         assertNotNull(value);
         assertFalse(value.isBlank());
     }
